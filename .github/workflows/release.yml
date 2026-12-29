@@ -1,8 +1,11 @@
 name: release
 
-# Start this one by hand. It checks the patches first, then creates the release
-# and starts the Docker, desktop and Android builds.
+# Looks for a new SiYuan release every day. If there is one, it checks the patches,
+# creates the release and starts the Docker, desktop and Android builds.
+# Run it by hand to build right away, or to rebuild a version.
 on:
+  schedule:
+    - cron: "17 12 * * *" # 5:17 am in Calgary, 6:17 am in summer
   workflow_dispatch:
     inputs:
       version:
@@ -13,6 +16,9 @@ permissions:
   actions: write
   contents: write
 
+concurrency:
+  group: release
+
 jobs:
   release:
     runs-on: ubuntu-latest
@@ -21,13 +27,28 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Check that the patches apply
-        id: check
+      - name: Look for a new version
+        id: find
         env:
           VERSION: ${{ inputs.version }}
+        run: |
+          version=${VERSION:-$(./check-patches.sh --latest)}
+          build=true
+          if [[ $GITHUB_EVENT_NAME == schedule ]] && gh release view "$version" >/dev/null 2>&1; then
+            build=false
+          fi
+          echo "$version, build: $build"
+          printf 'version=%s\nbuild=%s\n' "$version" "$build" >> "$GITHUB_OUTPUT"
+
+      - name: Check that the patches apply
+        id: check
+        if: steps.find.outputs.build == 'true'
+        env:
+          VERSION: ${{ steps.find.outputs.version }}
         run: ./check-patches.sh "$VERSION"
 
       - name: Create the release
+        if: steps.find.outputs.build == 'true'
         env:
           VERSION: ${{ steps.check.outputs.version }}
         run: |
@@ -35,6 +56,7 @@ jobs:
             gh release create "$VERSION" --title "$VERSION" --notes "Patched build of SiYuan $VERSION"
 
       - name: Start the builds
+        if: steps.find.outputs.build == 'true'
         env:
           VERSION: ${{ steps.check.outputs.version }}
           PACKAGE_MANAGER: ${{ steps.check.outputs.package_manager }}
@@ -42,3 +64,15 @@ jobs:
           gh workflow run release-docker.yml -f version="$VERSION"
           gh workflow run release-pc.yml -f version="$VERSION" -f packageManager="$PACKAGE_MANAGER"
           gh workflow run release-android.yml -f version="$VERSION" -f packageManager="$PACKAGE_MANAGER"
+
+      - name: Update the base version in the README
+        if: steps.find.outputs.build == 'true' && inputs.version == ''
+        env:
+          VERSION: ${{ steps.check.outputs.version }}
+        run: |
+          sed -i "s/^\(.*Current base: \*\*\)v[^*]*/\1$VERSION/" README.md
+          git diff --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qam "Build SiYuan $VERSION"
+          git push

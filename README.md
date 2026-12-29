@@ -19,8 +19,9 @@ launcher shortcuts for the `org.b3log.siyuan.debug` package name.
 
 ## Making a release
 
-Run the **release** workflow from the Actions tab. Leave the version empty for the newest stable
-release. It checks the patches first, and only then creates the release and starts these builds:
+The **release** workflow looks for a new stable SiYuan version every day and builds it if it isn't
+built yet. You can also run it from the Actions tab, for the newest version or a specific one.
+It checks the patches first, and only then creates the release and starts these builds:
 
 | Workflow | Result |
 |---|---|
@@ -28,7 +29,11 @@ release. It checks the patches first, and only then creates the release and star
 | `release-pc` | Linux, Windows and Mac (Apple silicon) |
 | `release-android` | arm64 APK |
 
-Nothing runs on a schedule.
+If the patches no longer apply, the run fails before anything is built, GitHub emails you, and it
+tries again the next day.
+
+After each new release it updates the base version at the top of this file. That commit also keeps
+the schedule alive: GitHub turns schedules off in public repos after 60 days without activity.
 
 ## Secrets
 
