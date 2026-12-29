@@ -1,0 +1,44 @@
+name: release
+
+# Start this one by hand. It checks the patches first, then creates the release
+# and starts the Docker, desktop and Android builds.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "SiYuan version, e.g. v3.9.1 (empty = newest stable release)"
+        required: false
+
+permissions:
+  actions: write
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check that the patches apply
+        id: check
+        env:
+          VERSION: ${{ inputs.version }}
+        run: ./check-patches.sh "$VERSION"
+
+      - name: Create the release
+        env:
+          VERSION: ${{ steps.check.outputs.version }}
+        run: |
+          gh release view "$VERSION" >/dev/null 2>&1 ||
+            gh release create "$VERSION" --title "$VERSION" --notes "Patched build of SiYuan $VERSION"
+
+      - name: Start the builds
+        env:
+          VERSION: ${{ steps.check.outputs.version }}
+          PACKAGE_MANAGER: ${{ steps.check.outputs.package_manager }}
+        run: |
+          gh workflow run release-docker.yml -f version="$VERSION"
+          gh workflow run release-pc.yml -f version="$VERSION" -f packageManager="$PACKAGE_MANAGER"
+          gh workflow run release-android.yml -f version="$VERSION" -f packageManager="$PACKAGE_MANAGER"

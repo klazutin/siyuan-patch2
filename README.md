@@ -1,75 +1,50 @@
-# siyuan patch [思源笔记](https://github.com/siyuan-note/siyuan)本地VIP
+# siyuan-patch2
 
-## 修改了哪些内容
+Personal patched builds of [SiYuan](https://github.com/siyuan-note/siyuan). Current base: **v3.9.1**.
 
-1. 本地VIP(即官方的 [`功能特性`](https://b3log.org/siyuan/pricing.html)), 可以使用
-    - `第三方 S3 数据同步和备份`
-    - `第三方 WebDAV 数据同步和备份（不支持坚果云）`
-    - `搜索资源文件内容`
-    - `导出 PDF/图片 添加水印`
-2. **禁用** `自动下载更新安装包`
-3. 默认关闭 `Google Analytics`
-4. 默认关闭 `自动上传报错信息和诊断数据`
-5. 默认关闭 `顶栏显示头衔` `顶栏显示 VIP`
-6. 默认*开启* `点击关闭按钮后缩小到托盘中`
+Based on [demoshang/siyuan-patch](https://github.com/demoshang/siyuan-patch), whose history is kept here.
+This repo holds only the patches and the build workflows; SiYuan's source is downloaded at build time.
 
-## 如何下载 客户端(Windows / Mac / Linux / Android)
+## What the patches change
 
-1. 进入 [Release页面 https://github.com/demoshang/siyuan-patch/releases](https://github.com/demoshang/siyuan-patch/releases)
+`patches/siyuan.patch` (Docker, desktop and Android):
 
-2. 选择对应平台下载  
+- Uses a local mock account, so S3 and WebDAV sync work without a SiYuan account
+- Turns off the account refresh, update checks and automatic update downloads
+- Hides the VIP badge and title in the top bar
+- Changes defaults: sync to S3, create a document on sync conflicts, minimize to tray on close
 
-![image](https://github.com/demoshang/siyuan-patch/assets/26966709/d81f9e8f-027c-4ae6-ba67-51bca5b62bd5)
+`patches/siyuan-android.patch` (Android only): signs the app with our own key and fixes the
+launcher shortcuts for the `org.b3log.siyuan.debug` package name.
 
-## Docker 镜像
+## Making a release
 
-<https://hub.docker.com/r/demoshang/siyuan/tags>
+Run the **release** workflow from the Actions tab. Leave the version empty for the newest stable
+release. It checks the patches first, and only then creates the release and starts these builds:
 
-## 关于 ios 应用
+| Workflow | Result |
+|---|---|
+| `release-docker` | Docker Hub image, amd64 only |
+| `release-pc` | Linux, Windows and Mac (Apple silicon) |
+| `release-android` | arm64 APK |
 
-- 如果手机支持 [巨魔TrollStore](https://github.com/opa334/TrollStore), 可以在 [Release](https://github.com/demoshang/siyuan-patch/releases) 下载 `ipa` 文件(未签名)安装
+Nothing runs on a schedule.
 
-- 否则, 不支持IOS, 因为签名证书需要花钱, 不花钱的只能使用7天, 所以就不提供了
+## Secrets
 
-## 没有最新版吗?
+| Name | Value |
+|---|---|
+| `DOCKER_HUB_USER`, `DOCKER_HUB_PWD` | Docker Hub user name and access token |
+| `KEYSTORE` | the Android `.jks` file, base64-encoded (key alias `debug`) |
+| `KEYSTORE_PASSWORD` | its password |
 
-追求最新请按照 `如何自己构建` 教程 自行构建  
-  
-默认每周二和每周五20点尝试获取最新版本构建
+## Updating the patches for a new SiYuan version
 
-## 如何自己构建
-
-1. fork 本项目到你自己项目
-2. 如果需要构建 Electron 客户端(Windows/Mac/Linux), 无需配置环境变量
-3. 如果需要构建 Android 客户端, 请执行以下步骤
-    1. 按照文章[生成上传密钥和密钥库](https://developer.android.com/studio/publish/app-signing?hl=zh-cn#generate-key)
-        > 注意秘钥(Key)的 `Alias` 设置成 `debug`  
-
-        ![generate-key](https://user-images.githubusercontent.com/26966709/275674510-3fe33b8f-5aa0-4eb0-bbb6-bfdd22c1fab2.png)  
-
-    2. 秘钥转成base64编码
-
-        ```bash
-        openssl base64 < your_signing_keystore.jks | tr -d '\n' | tee your_signing_keystore_base64_encoded.txt
-        ```
-
-    3. 进入该项目的 `settings`-`Secrets and variables`-`Actions`, 点击 `New repository secret` 添加环境变量
-    4. `KEYSTORE` 上面`your_signing_keystore_base64_encoded.txt` 里面的内容
-    5. `KEYSTORE_PASSWORD` 生成上传密钥时填写的密码
-
-4. 如果需要构建 Docker 镜像
-    1. 进入 `https://hub.docker.com/settings/security`, 点击 `New Access Token` 添加 token, 记住并保存该token
-    2. 进入该项目的 `settings`-`Secrets and variables`-`Actions`, 点击 `New repository secret` 添加环境变量
-    3. `DOCKER_HUB_USER` 你的Docker账户名
-    4. `DOCKER_HUB_PWD` 刚才保存的token
-
-5. 按如下操作点击, 等待10分钟左右进入 `Release` 页面查看  
-*(如果已经存在最新版本了, 可以删除 `Release` 页面的版本后重新再点击)*  
-
-    ![release-cron](https://github.com/demoshang/siyuan-patch/assets/26966709/d139ff11-b4a8-46ff-a532-394fddf27c54)
-
-## Mac 出现 `“SiYuan.app”已损坏，无法打开。`  
-
-![image](https://github.com/demoshang/siyuan-patch/assets/26966709/b876218f-8184-4b2b-877f-a7a3fa92f2d3)
-
-下载[修复『已损坏，无法打开』.zip](https://github.com/demoshang/siyuan-patch/files/14783846/default.zip), 解压后双击运行, 然后重新打开 `SiYuan.app` 即可
+1. `./check-patches.sh` tests both patches against the newest release and names any conflicting files.
+2. If there's a conflict, clone SiYuan at that tag, run `git apply --3way`, and fix the conflicts.
+   `kernel/conf/appearance.go` is the usual one.
+3. Check that the mock user in `kernel/api/setting.go` still matches `kernel/conf/user.go`, and that
+   the kernel compiles: `cd kernel && go build -tags "fts5 sqlcipher" ./api/... ./model/... ./conf/...`
+4. Save the result with `git add -A && git diff --cached --full-index > siyuan.patch`.
+5. Compare SiYuan's own `desktop-build.yml`, `dockerimage.yml` and `cd.yml` with the workflows here,
+   since its build steps change too. demoshang's repo is a good reference for both.

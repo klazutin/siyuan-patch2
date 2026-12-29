@@ -1,5 +1,5 @@
 diff --git a/app/build.gradle b/app/build.gradle
-index ca93fcfa74cd79c1170c23ea1671e49fff470857..762b456292e2534a403faaf98795ca5b83d1ca5e 100644
+index 5c903cf6030bfcfe64089eada3e224027fe3487e..9b2f7b6428b9e5c6978e3d00a72cd246a3714719 100644
 --- a/app/build.gradle
 +++ b/app/build.gradle
 @@ -5,7 +5,7 @@ plugins {
@@ -49,3 +49,15 @@ index ca93fcfa74cd79c1170c23ea1671e49fff470857..762b456292e2534a403faaf98795ca5b
              resValue "string", "app_package_name", "org.b3log.siyuan.debug"
  
              proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+diff --git a/app/src/main/res/xml/shortcuts.xml b/app/src/main/res/xml/shortcuts.xml
+index 7a3560948ee0e7da117b3c4efa9ade6be5d385bf..5c176014d8fb0c6a487aa3374e287642d9937880 100644
+--- a/app/src/main/res/xml/shortcuts.xml
++++ b/app/src/main/res/xml/shortcuts.xml
+@@ -10,6 +10,6 @@
+             android:action="android.intent.action.VIEW"
+             android:data="shorthand"
+             android:targetClass="org.b3log.siyuan.ShortcutActivity"
+-            android:targetPackage="org.b3log.siyuan" />
++            android:targetPackage="org.b3log.siyuan.debug" />
+     </shortcut>
+ </shortcuts>

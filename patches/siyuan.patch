@@ -1,8 +1,8 @@
 diff --git a/app/src/config/entryVisibility/catalog.ts b/app/src/config/entryVisibility/catalog.ts
-index 9485d30404af3121cda17075fb2e31d939d5ad6a..d0e16eed67286ae95bca73ea754e9c29d6694c6e 100644
+index 7f6f2953940b11bf560d8b441d0580aa8e79f831..f19cc8f69cd7796323ee51d6d0d5c6827e6f64d9 100644
 --- a/app/src/config/entryVisibility/catalog.ts
 +++ b/app/src/config/entryVisibility/catalog.ts
-@@ -688,8 +688,15 @@ const topBarBuiltinChildren = [
+@@ -712,8 +712,15 @@ const topBarBuiltinChildren = [
      node("barBack", lang("goBack")),
      node("barForward", lang("goForward")),
      fixed("drag", lang("entryTopBarDrag")),
@@ -21,10 +21,10 @@ index 9485d30404af3121cda17075fb2e31d939d5ad6a..d0e16eed67286ae95bca73ea754e9c29
      node("barCommand", lang("commandPanel")),
      node("barSearch", lang("globalSearch")),
 diff --git a/kernel/api/setting.go b/kernel/api/setting.go
-index 7e9c522dfb62582fedb5fd78b6f227a1ced82d05..7344d050027d885b01cc94be6b93ad91c35b8a6b 100644
+index 26bde55395c84a304d5f88b452637a9a54254e62..ab84624f4e852acc2268effe064cbf31e57d61bd 100644
 --- a/kernel/api/setting.go
 +++ b/kernel/api/setting.go
-@@ -463,18 +463,37 @@ var getPublish = contractHandler(apicontract.GetPublish, func(c *gin.Context, re
+@@ -469,18 +469,37 @@ var getPublish = contractHandler(apicontract.GetPublish, func(c *gin.Context, re
  })
  
  var getCloudUser = contractHandler(apicontract.GetCloudUser, func(c *gin.Context, request apicontract.SettingCloudUserRequest) apicontract.Response[*apicontract.SettingUser] {
@@ -75,10 +75,10 @@ index 7e9c522dfb62582fedb5fd78b6f227a1ced82d05..7344d050027d885b01cc94be6b93ad91
  	if model.IsAdminRoleContext(c) {
  		return nil
 diff --git a/kernel/api/system.go b/kernel/api/system.go
-index 3f2cb65c57c4fb6c0b4b9d2d6a96b31b082362d3..3dc4a27a88e0bf701d7241bae50dc5767b442219 100644
+index 01c5aa3d83a5903041fd4079d88e784075615b70..f3a0cdb41464fb14bca2a3071680d40769e5a810 100644
 --- a/kernel/api/system.go
 +++ b/kernel/api/system.go
-@@ -420,10 +420,10 @@ func normalizeCustomEmojiPath(name, ext string) (string, error) {
+@@ -430,10 +430,10 @@ func normalizeCustomEmojiPath(name, ext string) (string, error) {
  }
  
  var checkUpdate = contractHandler(apicontract.SystemCheckUpdate, func(c *gin.Context, request apicontract.SystemCheckUpdateRequest) (ret apicontract.Response[apicontract.Null]) {
@@ -93,23 +93,23 @@ index 3f2cb65c57c4fb6c0b4b9d2d6a96b31b082362d3..3dc4a27a88e0bf701d7241bae50dc576
  })
  
 diff --git a/kernel/conf/appearance.go b/kernel/conf/appearance.go
-index ba9ece8fcad69ea9650ccd68c07d33029b41eb46..21945b2590360f7df42e9dd3462677eeae1ba1f7 100644
+index 1f34e909670bd3d7c5e26617087284ca1e0a597f..1222f9ea1e3b48a5875a8a056bebc2c45655a352 100644
 --- a/kernel/conf/appearance.go
 +++ b/kernel/conf/appearance.go
-@@ -91,7 +91,7 @@ func NewAppearanceForContainer(mobile bool) *Appearance {
- 		CodeBlockThemeLight:   "github",
+@@ -97,7 +97,7 @@ func NewAppearanceForContainer(mobile bool) *Appearance {
  		CodeBlockThemeDark:    "base16/dracula",
  		Lang:                  "en",
+ 		LangOS:                true,
 -		CloseButtonBehavior:   0,
 +		CloseButtonBehavior:   1,
  		HideToolbar:           true,
  		HideStatusBar:         false,
  		ShowFloatingStatusBar: false,
 diff --git a/kernel/conf/sync.go b/kernel/conf/sync.go
-index 79624eaf0ce63b935a035b013dbf881e89fadd0c..278bc072bb45fb57719ca319fa6b0a1678ecbfcf 100644
+index 31cbadbb414952d5c65886c334c8fc9b0f04c392..f87a0bf45125680d084bc27a5caf462899b966ae 100644
 --- a/kernel/conf/sync.go
 +++ b/kernel/conf/sync.go
-@@ -28,8 +28,8 @@ func NewSync() *Sync {
+@@ -33,8 +33,8 @@ func NewSync() *Sync {
  		Enabled:             false,
  		Perception:          false,
  		Mode:                1,
@@ -121,10 +121,10 @@ index 79624eaf0ce63b935a035b013dbf881e89fadd0c..278bc072bb45fb57719ca319fa6b0a16
  		LAN:                 &LANSync{MaxConcurrentReqs: 16},
  	}
 diff --git a/kernel/conf/system.go b/kernel/conf/system.go
-index 83bc95348673489c90e7e80dccfbb437e1da30e9..85b0630604989f235e0703d62dace31948aeb635 100644
+index 5939795d3de39c7127ca0ae885166ef41edaf7a9..b7a76c4df692c981f10d2549791c06a0f5b18f0b 100644
 --- a/kernel/conf/system.go
 +++ b/kernel/conf/system.go
-@@ -61,7 +61,7 @@ type Onboarding struct {
+@@ -62,7 +62,7 @@ type Onboarding struct {
  func NewSystem() *System {
  	return &System{
  		NetworkProxy:       &NetworkProxy{},
@@ -134,10 +134,10 @@ index 83bc95348673489c90e7e80dccfbb437e1da30e9..85b0630604989f235e0703d62dace319
  	}
  }
 diff --git a/kernel/model/cloud_service.go b/kernel/model/cloud_service.go
-index 3f8cdcd58339d2bf4a658a33b9c092c3a66c4c9d..b5c4baaf34eb02192775c03ec6b7511a61f3b217 100644
+index fe8ff03607540c4df941a297b9a942efabf64ffa..0f337415ca2884d77ad52f90a0e6df324bf48470 100644
 --- a/kernel/model/cloud_service.go
 +++ b/kernel/model/cloud_service.go
-@@ -311,6 +311,9 @@ func refreshSubscriptionExpirationRemind() {
+@@ -312,6 +312,9 @@ func refreshSubscriptionExpirationRemind() {
  func refreshUser() {
  	defer logging.Recover()
  
@@ -148,10 +148,10 @@ index 3f8cdcd58339d2bf4a658a33b9c092c3a66c4c9d..b5c4baaf34eb02192775c03ec6b7511a
  		_, err := RefreshUser(user.UserToken)
  		if nil != err {
 diff --git a/kernel/model/mount.go b/kernel/model/mount.go
-index bd29809c69258bc7b3338235c1a972fff6319388..979d11e6a62f60a9d98f7f660408c5d410648af4 100644
+index 032d19b1a22efe79b6dcd1a9647671bf6f3bd649..7394b3ca49361f2b95b5031b279b38ef32a8b35f 100644
 --- a/kernel/model/mount.go
 +++ b/kernel/model/mount.go
-@@ -600,8 +600,8 @@ func mountBox(boxID string) (alreadyMount bool, err error) {
+@@ -605,8 +605,8 @@ func mountBoxWithIndex(boxID string, rebuildIndex bool) (alreadyMount bool, err
  		task.AppendAsyncTaskWithDelay(task.PushMsg, 3*time.Second, util.PushErrMsg, Conf.Language(244), 7000)
  		go func() {
  			// 每次打开帮助文档时自动检查版本更新并提醒 https://github.com/siyuan-note/siyuan/issues/5057
@@ -163,10 +163,10 @@ index bd29809c69258bc7b3338235c1a972fff6319388..979d11e6a62f60a9d98f7f660408c5d4
  	}
  
 diff --git a/kernel/model/updater.go b/kernel/model/updater.go
-index 3b4cda5aee015277773d335f8d2289d538dec7ce..d1d0f92f2c371d97c7f56c546825ba8e75b6e102 100644
+index f778f86482602e85ba03f2efc19392428f00cf82..eb62437588e882191a33459e67177fcfc8009458 100644
 --- a/kernel/model/updater.go
 +++ b/kernel/model/updater.go
-@@ -366,6 +366,8 @@ func isVersionUpToDate(releaseVer string) bool {
+@@ -334,6 +334,8 @@ func isVersionUpToDate(releaseVer string) bool {
  var skipInstallPkgPlatformCached = -1
  
  func skipNewVerInstallPkg() bool {
