@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks that both patches apply to a SiYuan release, without changing this repo.
+# Checks that both patch scripts work on a SiYuan release, without changing this repo.
 #
 #   ./check-patches.sh            newest stable release
 #   ./check-patches.sh v3.9.1     a specific release
@@ -20,15 +20,10 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 failed=0
 for project in siyuan siyuan-android; do
-  git -c advice.detachedHead=false clone -q --filter=blob:none --branch "$version" \
+  git -c advice.detachedHead=false clone -q --depth 1 --branch "$version" \
     "https://github.com/siyuan-note/$project.git" "$work/$project"
-  if git -C "$work/$project" apply --3way "$here/patches/$project.patch"; then
-    echo "OK: $project.patch"
-  else
-    echo "FAILED: $project.patch does not apply to $version. Conflicts in:" >&2
-    git -C "$work/$project" diff --name-only --diff-filter=U >&2
-    failed=1
-  fi
+  echo "== $project.sh"
+  bash "$here/patches/$project.sh" "$work/$project" || failed=1
 done
 [[ $failed == 0 ]] || exit 1
 

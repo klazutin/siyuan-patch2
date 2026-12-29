@@ -39,7 +39,7 @@ jobs:
           cd "$GITHUB_WORKSPACE/siyuan-note"
           git clone --branch "$VERSION" https://github.com/siyuan-note/siyuan.git
           cd siyuan
-          git apply --3way "$GITHUB_WORKSPACE/siyuan-note/patches/siyuan.patch"
+          bash ../patches/siyuan.sh
           git status
 
       - name: Setup Docker buildx

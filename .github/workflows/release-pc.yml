@@ -55,16 +55,18 @@ jobs:
         with:
           path: siyuan-note
 
-      - name: clone origin and apply patches
+      - name: clone origin
         run: |
           mkdir -p ${{ github.workspace }}/go
           cd ${{ github.workspace }}/siyuan-note/
 
           git clone --branch ${{ github.event.inputs.version }} https://github.com/siyuan-note/siyuan.git
-          cd siyuan
 
-          git apply --verbose --3way ${{ github.workspace }}/siyuan-note/patches/siyuan.patch
-
+      - name: Apply patches
+        shell: bash
+        working-directory: siyuan-note/siyuan
+        run: |
+          bash ../patches/siyuan.sh
           git status
 
       - name: Set up MSYS2 UCRT64

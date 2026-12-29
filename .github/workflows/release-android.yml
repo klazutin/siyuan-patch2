@@ -35,7 +35,7 @@ jobs:
           git clone --branch ${{ github.event.inputs.version }} https://github.com/siyuan-note/siyuan.git
           cd siyuan
 
-          git apply --3way ${{ github.workspace }}/siyuan-note/patches/siyuan.patch
+          bash ../patches/siyuan.sh
 
           git status
 
@@ -44,7 +44,7 @@ jobs:
           git clone --branch ${{ github.event.inputs.version }} https://github.com/siyuan-note/siyuan-android.git
           cd siyuan-android
 
-          git apply --3way ${{ github.workspace }}/siyuan-note/patches/siyuan-android.patch
+          bash ../patches/siyuan-android.sh
 
           mkdir -p app/src/main/assets/
           mkdir -p app/libs/
